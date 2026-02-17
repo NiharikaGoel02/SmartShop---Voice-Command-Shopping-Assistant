@@ -20,8 +20,6 @@ const SearchPanel = () => {
     'dairy', 'produce', 'meat', 'bakery', 'frozen', 'snacks', 
     'beverages', 'household', 'personal-care'
   ];
-
-  // Get mock products for NLP fuzzy matching
   const mockProducts = [
     { id: '1', name: 'Milk', category: 'dairy', price: 60, brand: 'Amul', image: '🥛' },
     { id: '2', name: 'Yogurt', category: 'dairy', price: 40, brand: 'Amul', image: '🥣' },
@@ -77,11 +75,9 @@ const SearchPanel = () => {
   };
 
   const handleVoiceSearch = (voiceQuery) => {
-    // Use NLP to extract items from voice query
     const extractedItems = NLPProcessor.extractItems(voiceQuery, mockProducts);
     
     if (extractedItems.length > 0) {
-      // Use the extracted item name for search
       const itemName = extractedItems[0].name;
       setSearchQuery(itemName);
       
@@ -99,7 +95,6 @@ const SearchPanel = () => {
         toast.success(`Found ${results.length} items for "${itemName}"!`);
       }
     } else {
-      // Fallback to text search if no items extracted
       setSearchQuery(voiceQuery);
       
       const results = SuggestionsService.searchProducts(
@@ -177,8 +172,6 @@ const SearchPanel = () => {
           <p className="text-xs text-gray-500 mt-2">Listening: {transcript}</p>
         )}
       </div>
-
-      {/* Category Filter */}
       <div className="mb-4">
         <label className="text-sm font-semibold text-gray-700 block mb-2">Category</label>
         <select
@@ -194,8 +187,6 @@ const SearchPanel = () => {
           ))}
         </select>
       </div>
-
-      {/* Price Range Filter */}
       <div className="mb-4">
         <label className="text-sm font-semibold text-gray-700 block mb-2">
           Max Price (₹)
@@ -209,7 +200,6 @@ const SearchPanel = () => {
         />
       </div>
 
-      {/* Search Button */}
       <button
         onClick={handleSearch}
         className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold transition-colors mb-4"
@@ -217,7 +207,7 @@ const SearchPanel = () => {
         🔎 Search
       </button>
 
-      {/* Previously Purchased */}
+
       {previouslyPurchased.length > 0 && (
         <div className="mb-4 border-t pt-4">
           <button
@@ -255,7 +245,6 @@ const SearchPanel = () => {
         </div>
       )}
 
-      {/* Search Results */}
       {showResults && (
         <div className="mt-4 border-t pt-4">
           <h4 className="font-semibold text-gray-800 mb-3">

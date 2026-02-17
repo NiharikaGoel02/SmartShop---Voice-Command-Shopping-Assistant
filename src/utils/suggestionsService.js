@@ -1,4 +1,4 @@
-// Mock product database with comprehensive items and reasonable INR prices
+
 const mockProducts = [
   // Dairy
   { id: '1', name: 'Milk', category: 'dairy', price: 60, brand: 'Amul', image: '🥛' },
@@ -46,7 +46,6 @@ const mockProducts = [
   { id: '29', name: 'Toothpaste', category: 'personal-care', price: 60, brand: 'Colgate', image: '🪥' },
 ];
 
-// Small mapping of common Hindi names (Devanagari and romanized) to English product names
 const hindiToEnglish = {
   // Milk
   'दूध': 'milk',
@@ -93,7 +92,7 @@ const hindiToEnglish = {
   'टूथपेस्ट': 'toothpaste',
 };
 
-// Seasonal items for current season (February = Winter)
+
 const winterItems = [
   'Citrus fruits',
   'Root vegetables',
@@ -101,8 +100,6 @@ const winterItems = [
   'Warm beverages',
   'Hearty grains',
 ];
-
-// Complementary items mapping - items that go well together
 const complementaryItems = {
   'Bread': ['Butter', 'Cheese', 'Jam', 'Eggs'],
   'Butter': ['Bread', 'Cheese', 'Cookies'],
@@ -125,23 +122,17 @@ const complementaryItems = {
 };
 
 export class SuggestionsService {
-  /**
-   * Get product recommendations based on purchase history
-   */
+ 
   static getHistoryBasedSuggestions(items) {
-    // Create frequency map
     const frequencyMap = {};
     items.forEach((item) => {
       frequencyMap[item.name] = (frequencyMap[item.name] || 0) + 1;
     });
 
-    // Get top items that were added frequently
     const topItems = Object.entries(frequencyMap)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map(([name]) => name);
-
-    // Convert to suggestions
     return topItems
       .filter((name) => !items.some((item) => item.name === name)) // Don't suggest items already in list
       .map((name, index) => ({
@@ -155,9 +146,7 @@ export class SuggestionsService {
       }));
   }
 
-  /**
-   * Get seasonal recommendations
-   */
+
   static getSeasonalSuggestions() {
     return winterItems.map((item, index) => ({
       id: `seasonal-${index}`,
@@ -167,11 +156,9 @@ export class SuggestionsService {
       price: Math.random() * 100 + 30,
       image: '🌿',
     }));
-  }
+}
 
-  /**
-   * Get substitute suggestions
-   */
+
   static getSubstituteSuggestions(itemName) {
     const substitutes = {
       milk: [
@@ -233,20 +220,16 @@ export class SuggestionsService {
     return substitutes[itemName.toLowerCase()] || [];
   }
 
-  /**
-   * Get complementary suggestions for a specific item
-   */
+  
   static getComplementarySuggestions(itemName, userItems = []) {
     const complements = complementaryItems[itemName] || [];
     const suggestions = [];
 
     for (const compName of complements) {
-      // Skip if item already in list
       if (userItems.some((item) => item.name === compName)) {
         continue;
       }
 
-      // Find product in mock database
       const product = mockProducts.find(
         (p) => p.name.toLowerCase() === compName.toLowerCase()
       );
@@ -266,34 +249,27 @@ export class SuggestionsService {
     return suggestions;
   }
 
-  /**
-   * Get combined smart suggestions
-   */
+ 
   static getSmartSuggestions(
     items,
     limit = 5
   ) {
     const suggestions = [];
 
-    // Add complementary items based on recently added items
     if (items.length > 0) {
-      const lastItem = items[0]; // Most recently added item
+      const lastItem = items[0];
       const complimentary = this.getComplementarySuggestions(lastItem.name, items);
       suggestions.push(...complimentary.slice(0, 2));
     }
 
-    // Add history-based suggestions
     suggestions.push(...this.getHistoryBasedSuggestions(items).slice(0, 2));
 
-    // Add seasonal suggestions
     suggestions.push(...this.getSeasonalSuggestions().slice(0, 1));
 
     return suggestions.slice(0, limit);
   }
 
-  /**
-   * Search products with advanced matching
-   */
+ 
   static searchProducts(
     query,
     category,
@@ -306,33 +282,26 @@ export class SuggestionsService {
     let results = mockProducts;
     const q = query.toLowerCase().trim();
     
-    // Score each product based on match quality
     const scored = mockProducts.map(product => {
       let score = 0;
       const productName = product.name.toLowerCase();
       const productBrand = product.brand.toLowerCase();
       
-      // Exact name match
       if (productName === q) {
         score += 100;
       }
-      // Product name contains query
       else if (productName.includes(q)) {
         score += 70;
       }
-      // Query contains product name
       else if (q.includes(productName)) {
         score += 60;
       }
-      // Word beginning match
       else if (productName.startsWith(q)) {
         score += 50;
       }
-      // Brand match
       else if (productBrand.includes(q) || q.includes(productBrand)) {
         score += 30;
       }
-      // Partial match in product name
       else if (this.fuzzyMatch(q, productName)) {
         score += 20;
       }
@@ -340,28 +309,21 @@ export class SuggestionsService {
       return { product, score };
     });
 
-    // Filter out zero-score items and sort by score
     results = scored
       .filter(item => item.score > 0)
       .sort((a, b) => b.score - a.score)
       .map(item => item.product);
 
-    // Filter by category
     if (category) {
       results = results.filter((p) => p.category === category);
     }
 
-    // Filter by price
     if (priceMax) {
       results = results.filter((p) => p.price <= priceMax);
     }
 
     return results;
-  }
-
-  /**
-   * Fuzzy matching for typos and variations
-   */
+}
   static fuzzyMatch(query, target) {
     if (query.length === 0 || target.length === 0) {
       return false;
@@ -378,11 +340,7 @@ export class SuggestionsService {
     }
     
     return queryIdx === query.length;
-  }
-
-  /**
-   * Get trending items
-   */
+}
   static getTrendingItems() {
     return [
       {
@@ -410,18 +368,13 @@ export class SuggestionsService {
         image: '🥩',
       },
     ];
-  }
-
-  /**
-   * Calculate recommendation score
-   */
+}
   static calculateRecommendationScore(
     suggestion,
     userItems
   ) {
     let score = 0;
 
-    // Check if similar items exist in user's list
     const hasSimilarItem = userItems.some(
       (item) =>
         item.category === suggestion.category &&
@@ -430,7 +383,6 @@ export class SuggestionsService {
 
     if (hasSimilarItem) score += 2;
 
-    // Adjust by recommendation reason
     switch (suggestion.reason) {
       case 'history':
         score += 3;
@@ -446,24 +398,18 @@ export class SuggestionsService {
     }
 
     return score;
-  }
-
-  /**
-   * Get price for an item by name from mock products
-   */
+}
   static getPriceForItem(itemName) {
     if (!itemName) return undefined;
     
     const lowerName = itemName.toLowerCase().trim();
     
-    // First try exact match
     let product = mockProducts.find(
       (p) => p.name.toLowerCase() === lowerName
     );
     
     if (product) return product.price;
     
-    // Then try partial match (item name contains product name or vice versa)
     product = mockProducts.find(
       (p) => {
         const pNameLower = p.name.toLowerCase();
@@ -473,15 +419,12 @@ export class SuggestionsService {
     
     if (product) return product.price;
     
-    // Try matching the first word
     const firstWord = lowerName.split(' ')[0];
     product = mockProducts.find(
       (p) => p.name.toLowerCase().startsWith(firstWord) ||
              firstWord.startsWith(p.name.toLowerCase())
     );
     if (product) return product.price;
-
-    // If still not found, attempt Hindi→English mapping for common words
     try {
       const hasDevanagari = /[\u0900-\u097F]/.test(lowerName);
       const mapped = hindiToEnglish[lowerName] || hindiToEnglish[firstWord];
@@ -492,7 +435,6 @@ export class SuggestionsService {
         if (mappedProduct) return mappedProduct.price;
       }
 
-      // If the text has Devanagari letters, try word-by-word mapping
       if (hasDevanagari) {
         const words = lowerName.split(/\s+/);
         for (const w of words) {
@@ -504,7 +446,6 @@ export class SuggestionsService {
         }
       }
     } catch (e) {
-      // ignore mapping errors and return undefined below
     }
 
     return undefined;

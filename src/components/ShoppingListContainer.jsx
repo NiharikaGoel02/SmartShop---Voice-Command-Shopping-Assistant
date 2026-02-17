@@ -18,8 +18,6 @@ const ShoppingListContainer = () => {
   const checkedCount = items.filter((item) => item.isChecked).length;
   const totalItems = getTotalItems();
   const totalPrice = getTotalPrice();
-
-  // Group items by category
   const itemsByCategory = items.reduce(
     (acc, item) => {
       if (!acc[item.category]) {
@@ -37,12 +35,11 @@ const ShoppingListContainer = () => {
       return;
     }
     markAsPurchased();
-    toast.success(`✅ ${checkedCount} items marked as purchased!`);
+    toast.success(`${checkedCount} items marked as purchased!`);
   };
 
   return (
     <div>
-      {/* Suggestions Toggle */}
       <button
         onClick={() => setShowSuggestions(!showSuggestions)}
         className="w-full mb-4 text-left font-semibold text-gray-800 hover:text-blue-600 transition-colors"
@@ -51,7 +48,7 @@ const ShoppingListContainer = () => {
       </button>
       {showSuggestions && <SuggestionsPanel suggestions={suggestions} />}
 
-      {/* Main Content */}
+
       <div className="mt-6">
         {items.length === 0 ? (
           <div className="bg-white rounded-lg p-8 text-center card-shadow">
@@ -65,7 +62,7 @@ const ShoppingListContainer = () => {
           </div>
         ) : (
           <>
-            {/* Summary */}
+
             <div className="bg-white rounded-lg p-4 mb-6 shadow card-shadow">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -107,7 +104,7 @@ const ShoppingListContainer = () => {
               )}
             </div>
 
-            {/* Items by Category */}
+
             {Object.entries(itemsByCategory).map(([category, categoryItems]) => (
               <div key={category} className="mb-6">
                 <h3 className="text-lg font-semibold text-gray-800 mb-3 capitalize">

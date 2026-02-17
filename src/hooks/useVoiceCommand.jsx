@@ -47,7 +47,6 @@ export const useVoiceCommand = () => {
 
   const handleVoiceResult = useCallback((text) => {
     try {
-      // Parse command with NLP and product matching
       const command = NLPProcessor.parseCommand(text, mockProducts);
 
       if (!NLPProcessor.isConfidentCommand(command, 0.4)) {
@@ -69,13 +68,12 @@ export const useVoiceCommand = () => {
             brand: command.brand,
           });
           toast.success(
-            `✅ Added ${command.quantity} ${command.unit} of ${command.itemName}`
+            `Added ${command.quantity} ${command.unit} of ${command.itemName}`
           );
           break;
         }
 
         case 'remove': {
-          // Find item by name
           const itemToRemove = items.find(
             (item) => item.name.toLowerCase().includes(command.itemName.toLowerCase()) ||
                       command.itemName.toLowerCase().includes(item.name.toLowerCase())

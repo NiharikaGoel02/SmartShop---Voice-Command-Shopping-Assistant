@@ -1,4 +1,3 @@
-// Voice Command Recognition and Processing
 
 class VoiceRecognitionService {
   constructor() {
@@ -60,9 +59,7 @@ class VoiceRecognitionService {
     };
 
     this.recognition.onerror = (event) => {
-      // Suppress abort errors when we intentionally restart for language change
       if (event && event.error === 'aborted' && this.pendingRestart) {
-        // ignore
         return;
       }
 
@@ -73,7 +70,6 @@ class VoiceRecognitionService {
     };
 
     this.recognition.onend = () => {
-      // recognition stopped. If a restart is pending (language change), restart now.
       this.isListening = false;
       if (this.pendingRestart) {
         this.pendingRestart = false;
@@ -114,7 +110,6 @@ class VoiceRecognitionService {
   stop() {
     if (this.recognition && this.isListening) {
       try {
-        // Use stop() to allow final results rather than aborting abruptly
         this.recognition.stop();
       } catch (err) {
         try {
@@ -128,7 +123,6 @@ class VoiceRecognitionService {
   }
 
   setLanguage(language) {
-    // Map language codes to full locales
     const languageMap = {
       'en': 'en-US',
       'hi': 'hi-IN',
@@ -149,7 +143,6 @@ class VoiceRecognitionService {
       return;
     }
 
-    // If currently listening, schedule a graceful restart. We avoid abort() visible errors.
     if (this.isListening) {
       this.pendingRestart = true;
       this.pendingLanguage = mapped;
@@ -177,5 +170,4 @@ class VoiceRecognitionService {
   }
 }
 
-// Create singleton instance
 export const voiceService = new VoiceRecognitionService();

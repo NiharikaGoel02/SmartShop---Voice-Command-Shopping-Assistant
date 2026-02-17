@@ -5,11 +5,10 @@ export const useShoppingStore = create((set, get) => ({
   suggestions: [],
   isLoading: false,
   selectedLanguage: 'en-US',
-  previouslyPurchased: [],  // Track items purchased before
+  previouslyPurchased: [],
 
   addItem: (item) => {
     const newItem = {
-      // Ensure sensible defaults so price and quantity are always present
       name: item.name,
       quantity: typeof item.quantity === 'number' ? item.quantity : (item.quantity ? Number(item.quantity) : 1),
       unit: item.unit || 'piece',
@@ -55,7 +54,7 @@ export const useShoppingStore = create((set, get) => ({
     }));
   },
 
-  // Mark items as purchased and move to history
+  
   markAsPurchased: () => {
     set((state) => {
       const checkedItems = state.items.filter((item) => item.isChecked);
@@ -66,7 +65,7 @@ export const useShoppingStore = create((set, get) => ({
           id: `purchased-${Date.now()}-${Math.random()}`
         })),
         ...state.previouslyPurchased
-      ].slice(0, 50);  // Keep last 50 purchased items
+      ].slice(0, 50);  
       
       return {
         items: state.items.filter((item) => !item.isChecked),
@@ -105,7 +104,6 @@ export const useShoppingStore = create((set, get) => ({
     }, 0);
   },
 
-  // Get frequency of purchased items
   getPurchaseFrequency: () => {
     const frequency = {};
     get().previouslyPurchased.forEach((item) => {

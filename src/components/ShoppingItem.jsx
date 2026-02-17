@@ -34,7 +34,6 @@ const ShoppingItemComponent = ({ item }) => {
       `}
     >
       <div className="flex items-center gap-3">
-        {/* Checkbox */}
         <button
           onClick={() => toggleItem(item.id)}
           className={`
@@ -50,8 +49,6 @@ const ShoppingItemComponent = ({ item }) => {
         >
           {item.isChecked && <span className="text-white">✓</span>}
         </button>
-
-        {/* Category Icon and Name */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-2xl">
@@ -76,7 +73,6 @@ const ShoppingItemComponent = ({ item }) => {
           </div>
         </div>
 
-        {/* Quantity Controls */}
         <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-2 py-1">
           <button
             onClick={() => handleQuantityChange(-1)}
@@ -97,7 +93,6 @@ const ShoppingItemComponent = ({ item }) => {
           </button>
         </div>
 
-        {/* Unit and Price */}
         <div className="text-right">
           <p className="text-sm text-gray-600">{item.unit}</p>
           {typeof item.price === 'number' && (
@@ -109,8 +104,6 @@ const ShoppingItemComponent = ({ item }) => {
             </>
           )}
         </div>
-
-        {/* Delete Button */}
         <button
           onClick={() => removeItem(item.id)}
           className="flex-shrink-0 text-red-500 hover:text-red-700 text-xl transition-colors"

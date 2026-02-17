@@ -1,4 +1,3 @@
-// Type definitions for Voice Shopping Assistant (JSDoc comments)
 
 /**
  * @typedef {Object} ShoppingItem

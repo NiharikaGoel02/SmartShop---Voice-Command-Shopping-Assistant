@@ -30,10 +30,8 @@ export const useVoiceSearch = () => {
         setTranscript(result.transcript);
 
         if (result.isFinal) {
-          // Extract search query from voice input
           const searchQuery = result.transcript.trim().toLowerCase();
           
-          // Remove common search phrases
           let cleanQuery = searchQuery
             .replace(/^(search for|find|look for|show me|get)\s+/i, '')
             .replace(/\s+(in|from)\s+(dairy|produce|meat|bakery|frozen|snacks|beverages|household|personal-care)/i, '')
