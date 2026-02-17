@@ -16,18 +16,20 @@ const VoiceButton = () => {
     <button
       onClick={handleClick}
       className={`
-        relative w-24 h-24 rounded-full font-bold text-white text-lg
-        transition-all duration-200 shadow-lg hover:shadow-xl
-        flex items-center justify-center
+        relative px-8 py-4 rounded-full font-bold text-white text-lg
+        transition-all duration-300 shadow-2xl hover:shadow-2xl transform hover:scale-110
+        flex items-center gap-3 justify-center
         ${
           isListening
-            ? 'bg-red-500 hover:bg-red-600 animate-pulse-ring'
-            : 'bg-blue-500 hover:bg-blue-600'
+            ? 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 animate-pulse-glow'
+            : 'bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:from-cyan-600 hover:via-blue-600 hover:to-indigo-700'
         }
       `}
       aria-label={isListening ? 'Stop listening' : 'Start listening'}
     >
-      <span className="text-3xl">{isListening ? '🎤' : '🎙️'}</span>
+      <span className="text-2xl animate-bounce">{isListening ? '🎤' : '🎙️'}</span>
+      <span className="hidden sm:inline">{isListening ? 'Listening...' : 'Start Listening'}</span>
+      {isListening && <span className="absolute inset-0 rounded-full animate-ping opacity-50\" style={{background: 'rgba(255, 0, 0, 0.5)'}}></span>}
     </button>
   );
 };

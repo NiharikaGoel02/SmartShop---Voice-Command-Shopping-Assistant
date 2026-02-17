@@ -14,8 +14,8 @@ const LanguageSelector = () => {
   ];
 
   return (
-    <div className="mb-6 bg-white rounded-lg p-4 shadow card-shadow">
-      <label className="block text-sm font-semibold text-gray-700 mb-3">
+    <div className="mb-6 glass-effect rounded-xl p-6 card-shadow border border-white/20 animate-fadeIn">
+      <label className="block text-sm font-bold text-transparent bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text mb-4">
         🌐 Language
       </label>
       <div className="flex flex-wrap gap-2">
@@ -24,12 +24,11 @@ const LanguageSelector = () => {
             key={lang.code}
             onClick={() => setLanguage(lang.code)}
             className={`
-              px-3 py-2 rounded-lg font-semibold transition-all text-sm
-              flex items-center gap-2
+              px-4 py-2 rounded-lg font-semibold transition-all text-sm flex items-center gap-2 shadow-md hover:shadow-lg transform hover:scale-105
               ${
                 selectedLanguage === lang.code
-                  ? 'bg-blue-500 text-white shadow-lg'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg'
+                  : 'bg-white/10 text-gray-200 hover:bg-white/20 border border-white/20'
               }
             `}
           >
@@ -38,7 +37,7 @@ const LanguageSelector = () => {
           </button>
         ))}
       </div>
-      <p className="text-xs text-gray-500 mt-3">
+      <p className="text-xs text-gray-300 mt-4 italic">
         💡 Try saying commands in your selected language!
       </p>
     </div>

@@ -2,6 +2,8 @@
 
 A modern voice-based shopping list manager with smart suggestions, natural language processing, and intelligent product recommendations.
 
+Live project link - https://smart-shop-voice-command-shopping-a.vercel.app/
+
 ## Features
 
 ### 1. Voice Input System

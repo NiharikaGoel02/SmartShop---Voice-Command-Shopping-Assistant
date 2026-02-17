@@ -139,11 +139,11 @@ const SearchPanel = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg p-4 shadow card-shadow">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">🔍 Search Items</h3>
+    <div className="glass-effect rounded-xl p-6 card-shadow border border-white/20 animate-slideInUp">
+      <h3 className="text-lg font-bold text-transparent bg-gradient-to-r from-cyan-300 to-blue-300 bg-clip-text mb-6">🔍 Search Items</h3>
       
       {/* Search Input */}
-      <div className="mb-4">
+      <div className="mb-6">
         <div className="flex gap-2">
           <input
             type="text"
@@ -151,17 +151,16 @@ const SearchPanel = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-lg placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:bg-white/15 transition-all"
           />
           <button
             onClick={() => isListening ? stopListening() : startListening(handleVoiceSearch)}
             className={`
-              px-4 py-2 rounded-lg font-semibold transition-all text-white
-              flex items-center gap-2
+              px-4 py-3 rounded-lg font-semibold transition-all text-white flex items-center gap-2 flex-shrink-0
               ${
                 isListening
-                  ? 'bg-red-500 hover:bg-red-600 animate-pulse'
-                  : 'bg-blue-500 hover:bg-blue-600'
+                  ? 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 animate-pulse'
+                  : 'bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600'
               }
             `}
           >
@@ -169,26 +168,26 @@ const SearchPanel = () => {
           </button>
         </div>
         {isListening && transcript && (
-          <p className="text-xs text-gray-500 mt-2">Listening: {transcript}</p>
+          <p className="text-sm text-cyan-300 mt-2 animate-pulse">🎯 Listening: <span className="font-semibold">{transcript}</span></p>
         )}
       </div>
-      <div className="mb-4">
-        <label className="text-sm font-semibold text-gray-700 block mb-2">Category</label>
+      <div className="mb-5">
+        <label className="text-sm font-semibold text-gray-200 block mb-2">Category</label>
         <select
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-gray-400 transition-all"
         >
-          <option value="">All Categories</option>
+          <option value="" className="bg-slate-900 text-white">All Categories</option>
           {categories.map((cat) => (
-            <option key={cat} value={cat}>
+            <option key={cat} value={cat} className="bg-slate-900 text-white">
               {cat.replace('-', ' ')}
             </option>
           ))}
         </select>
       </div>
-      <div className="mb-4">
-        <label className="text-sm font-semibold text-gray-700 block mb-2">
+      <div className="mb-6">
+        <label className="text-sm font-semibold text-gray-200 block mb-2">
           Max Price (₹)
         </label>
         <input
@@ -196,23 +195,23 @@ const SearchPanel = () => {
           placeholder="Enter maximum price"
           value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-gray-400 transition-all"
         />
       </div>
 
       <button
         onClick={handleSearch}
-        className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold transition-colors mb-4"
+        className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white py-3 px-4 rounded-lg font-semibold transition-all mb-6 shadow-lg hover:shadow-xl transform hover:scale-105"
       >
         🔎 Search
       </button>
 
 
       {previouslyPurchased.length > 0 && (
-        <div className="mb-4 border-t pt-4">
+        <div className="mb-6 border-t border-white/10 pt-6">
           <button
             onClick={() => setShowPrevious(!showPrevious)}
-            className="w-full text-left font-semibold text-gray-800 hover:text-blue-600 transition-colors text-sm mb-2"
+            className="w-full text-left font-semibold text-transparent bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text hover:from-purple-200 hover:to-pink-200 transition-all text-sm mb-3"
           >
             {showPrevious ? '▼' : '▶'} 📋 Previously Purchased ({previouslyPurchased.length})
           </button>
@@ -222,19 +221,19 @@ const SearchPanel = () => {
               {previouslyPurchased.slice(0, 10).map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 p-2 bg-purple-50 rounded-lg hover:bg-purple-100 transition"
+                  className="flex items-center justify-between gap-2 p-3 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-lg hover:from-purple-500/30 hover:to-pink-500/30 transition border border-purple-400/30"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-900 truncate text-sm">
+                    <p className="font-semibold text-white truncate text-sm">
                       {item.name}
                     </p>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-gray-300">
                       {item.brand} • ₹{item.price}
                     </p>
                   </div>
                   <button
                     onClick={() => handleAddFromHistory(item)}
-                    className="text-xs bg-purple-500 hover:bg-purple-600 text-white px-2 py-1 rounded transition flex-shrink-0"
+                    className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-3 py-1 rounded transition flex-shrink-0 font-semibold"
                   >
                     + Add
                   </button>
@@ -246,28 +245,28 @@ const SearchPanel = () => {
       )}
 
       {showResults && (
-        <div className="mt-4 border-t pt-4">
-          <h4 className="font-semibold text-gray-800 mb-3">
+        <div className="mt-6 border-t border-white/10 pt-6 animate-slideInUp">
+          <h4 className="font-semibold text-transparent bg-gradient-to-r from-cyan-300 to-blue-300 bg-clip-text mb-4">
             Results ({searchResults.length})
           </h4>
           
           {searchResults.length === 0 ? (
-            <p className="text-center text-gray-500 py-4">No items found</p>
+            <p className="text-center text-gray-300 py-6">✨ No items found</p>
           ) : (
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {searchResults.map((product) => (
                 <div
                   key={product.id}
-                  className="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
+                  className="flex items-center justify-between gap-3 p-3 bg-white/10 rounded-lg hover:bg-white/20 transition border border-white/10 hover:border-white/30 hover:shadow-lg"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">{product.image}</span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-900 truncate">
+                        <p className="font-semibold text-white truncate">
                           {product.name}
                         </p>
-                        <p className="text-xs text-gray-600">
+                        <p className="text-xs text-gray-300">
                           {product.brand}
                         </p>
                       </div>
@@ -275,10 +274,10 @@ const SearchPanel = () => {
                   </div>
                   
                   <div className="text-right flex-shrink-0">
-                    <p className="font-semibold text-green-600">₹{product.price}</p>
+                    <p className="font-semibold text-emerald-400">₹{product.price}</p>
                     <button
                       onClick={() => handleAddToList(product)}
-                      className="text-xs bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded mt-1 transition"
+                      className="text-xs bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white px-3 py-1 rounded mt-1 transition font-semibold"
                     >
                       + Add
                     </button>

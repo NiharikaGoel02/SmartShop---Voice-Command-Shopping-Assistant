@@ -27,10 +27,9 @@ const ShoppingItemComponent = ({ item }) => {
   return (
     <div
       className={`
-        bg-white rounded-lg p-4 mb-3 shadow card-shadow
-        border-l-4 transition-all duration-200 animate-slide-in
-        ${item.isChecked ? 'border-green-500' : 'border-blue-500'}
-        ${item.isChecked ? 'opacity-60' : 'opacity-100'}
+        bg-gradient-to-r rounded-xl p-5 mb-3 card-shadow
+        border-l-4 transition-all duration-300 animate-slideInUp hover:shadow-2xl transform hover:-translate-y-1
+        ${item.isChecked ? 'from-emerald-500/20 to-emerald-600/20 border-emerald-400 opacity-60' : 'from-slate-700 to-slate-800 border-blue-400 opacity-100'}
       `}
     >
       <div className="flex items-center gap-3">
@@ -41,8 +40,8 @@ const ShoppingItemComponent = ({ item }) => {
             transition-all duration-200
             ${
               item.isChecked
-                ? 'bg-green-500 border-green-500'
-                : 'border-gray-300 hover:border-blue-500'
+                ? 'bg-emerald-500 border-emerald-400'
+                : 'border-blue-400 hover:border-cyan-400 bg-blue-500/10'
             }
           `}
           aria-label={`Toggle ${item.name}`}
@@ -58,35 +57,35 @@ const ShoppingItemComponent = ({ item }) => {
               <p
                 className={`
                   font-semibold text-lg truncate
-                  ${item.isChecked ? 'line-through text-gray-500' : 'text-gray-900'}
+                  ${item.isChecked ? 'line-through text-gray-400' : 'text-white'}
                 `}
               >
                 {item.name}
               </p>
               {item.brand && (
-                <p className="text-sm text-gray-600">{item.brand}</p>
+                <p className="text-sm text-gray-300">{item.brand}</p>
               )}
               {item.notes && (
-                <p className="text-sm text-gray-500">{item.notes}</p>
+                <p className="text-sm text-gray-400">{item.notes}</p>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-2 py-1">
+        <div className="flex items-center gap-2 bg-white/10 border border-white/20 rounded-lg px-2 py-1 hover:bg-white/20 transition">
           <button
             onClick={() => handleQuantityChange(-1)}
-            className="text-gray-600 hover:text-gray-900 font-bold"
+            className="text-gray-300 hover:text-cyan-400 font-bold transition"
             aria-label="Decrease quantity"
           >
             −
           </button>
-          <span className="w-8 text-center font-semibold">
+          <span className="w-8 text-center font-semibold text-white">
             {item.quantity}
           </span>
           <button
             onClick={() => handleQuantityChange(1)}
-            className="text-gray-600 hover:text-gray-900 font-bold"
+            className="text-gray-300 hover:text-cyan-400 font-bold transition"
             aria-label="Increase quantity"
           >
             +
@@ -94,11 +93,11 @@ const ShoppingItemComponent = ({ item }) => {
         </div>
 
         <div className="text-right">
-          <p className="text-sm text-gray-600">{item.unit}</p>
+          <p className="text-sm text-gray-300">{item.unit}</p>
           {typeof item.price === 'number' && (
             <>
-              <p className="text-xs text-gray-500">₹{item.price.toFixed(2)} each</p>
-              <p className="text-sm font-semibold text-green-600">
+              <p className="text-xs text-gray-400">₹{item.price.toFixed(2)} each</p>
+              <p className="text-sm font-bold text-emerald-400">
                 ₹{(item.price * item.quantity).toFixed(2)}
               </p>
             </>
@@ -106,7 +105,7 @@ const ShoppingItemComponent = ({ item }) => {
         </div>
         <button
           onClick={() => removeItem(item.id)}
-          className="flex-shrink-0 text-red-500 hover:text-red-700 text-xl transition-colors"
+          className="flex-shrink-0 text-red-400 hover:text-red-300 hover:bg-red-500/20 text-xl transition-all py-1 px-2 rounded hover:shadow-lg transform hover:scale-110"
           aria-label="Delete item"
         >
           ✕
