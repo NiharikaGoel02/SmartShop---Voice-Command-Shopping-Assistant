@@ -1,0 +1,307 @@
+import React, { useState } from 'react';
+import { SuggestionsService } from '@/utils/suggestionsService';
+import { NLPProcessor } from '@/utils/nlpProcessor';
+import { useShoppingStore } from '@/store/shoppingStore';
+import { useVoiceSearch } from '@/hooks/useVoiceSearch';
+import toast from 'react-hot-toast';
+
+const SearchPanel = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [showResults, setShowResults] = useState(false);
+  const [showPrevious, setShowPrevious] = useState(false);
+  const addItem = useShoppingStore((state) => state.addItem);
+  const previouslyPurchased = useShoppingStore((state) => state.previouslyPurchased);
+  const { isListening, transcript, startListening, stopListening } = useVoiceSearch();
+
+  const categories = [
+    'dairy', 'produce', 'meat', 'bakery', 'frozen', 'snacks', 
+    'beverages', 'household', 'personal-care'
+  ];
+
+  // Get mock products for NLP fuzzy matching
+  const mockProducts = [
+    { id: '1', name: 'Milk', category: 'dairy', price: 60, brand: 'Amul', image: '🥛' },
+    { id: '2', name: 'Yogurt', category: 'dairy', price: 40, brand: 'Amul', image: '🥣' },
+    { id: '3', name: 'Butter', category: 'dairy', price: 180, brand: 'Amul', image: '🧈' },
+    { id: '4', name: 'Cheese', category: 'dairy', price: 250, brand: 'Britannia', image: '🧀' },
+    { id: '5', name: 'Eggs', category: 'dairy', price: 60, brand: 'Fresh', image: '🥚' },
+    { id: '6', name: 'Paneer', category: 'dairy', price: 200, brand: 'Amul', image: '🧀' },
+    { id: '7', name: 'Bread', category: 'bakery', price: 35, brand: 'Britannia', image: '🍞' },
+    { id: '8', name: 'Cake', category: 'bakery', price: 150, brand: 'Baked', image: '🎂' },
+    { id: '9', name: 'Pastry', category: 'bakery', price: 60, brand: 'Local', image: '🥐' },
+    { id: '10', name: 'Apple', category: 'produce', price: 80, brand: 'Local', image: '🍎' },
+    { id: '11', name: 'Banana', category: 'produce', price: 40, brand: 'Local', image: '🍌' },
+    { id: '12', name: 'Carrot', category: 'produce', price: 30, brand: 'Local', image: '🥕' },
+    { id: '13', name: 'Tomato', category: 'produce', price: 40, brand: 'Local', image: '🍅' },
+    { id: '14', name: 'Lettuce', category: 'produce', price: 50, brand: 'Local', image: '🥬' },
+    { id: '15', name: 'Orange', category: 'produce', price: 70, brand: 'Local', image: '🍊' },
+    { id: '16', name: 'Chicken', category: 'meat', price: 300, brand: 'Fresh', image: '🍗' },
+    { id: '17', name: 'Fish', category: 'meat', price: 350, brand: 'Fresh', image: '🐟' },
+    { id: '18', name: 'Beef', category: 'meat', price: 400, brand: 'Fresh', image: '🥩' },
+    { id: '19', name: 'Chips', category: 'snacks', price: 30, brand: 'Lays', image: '🍿' },
+    { id: '20', name: 'Cookies', category: 'snacks', price: 50, brand: 'Britannia', image: '🍪' },
+    { id: '21', name: 'Nuts', category: 'snacks', price: 200, brand: 'Mixed', image: '🥜' },
+    { id: '22', name: 'Coffee', category: 'beverages', price: 100, brand: 'Nescafe', image: '☕' },
+    { id: '23', name: 'Tea', category: 'beverages', price: 50, brand: 'Lipton', image: '🫖' },
+    { id: '24', name: 'Juice', category: 'beverages', price: 60, brand: 'Real', image: '🧃' },
+    { id: '25', name: 'Soap', category: 'household', price: 40, brand: 'Dettol', image: '🧼' },
+    { id: '26', name: 'Detergent', category: 'household', price: 150, brand: 'Ariel', image: '🧹' },
+    { id: '27', name: 'Toilet Paper', category: 'household', price: 100, brand: 'RoyalBaby', image: '🧻' },
+    { id: '28', name: 'Shampoo', category: 'personal-care', price: 150, brand: 'Dove', image: '🧴' },
+    { id: '29', name: 'Toothpaste', category: 'personal-care', price: 60, brand: 'Colgate', image: '🪥' },
+  ];
+
+  const handleSearch = () => {
+    if (!searchQuery.trim()) {
+      toast.error('Please enter a search term');
+      return;
+    }
+
+    const results = SuggestionsService.searchProducts(
+      searchQuery,
+      selectedCategory || undefined,
+      maxPrice ? parseInt(maxPrice) : undefined
+    );
+
+    if (results.length === 0) {
+      toast.info('No items found matching your criteria');
+      setSearchResults([]);
+    } else {
+      setSearchResults(results);
+      toast.success(`Found ${results.length} items!`);
+    }
+    setShowResults(true);
+  };
+
+  const handleVoiceSearch = (voiceQuery) => {
+    // Use NLP to extract items from voice query
+    const extractedItems = NLPProcessor.extractItems(voiceQuery, mockProducts);
+    
+    if (extractedItems.length > 0) {
+      // Use the extracted item name for search
+      const itemName = extractedItems[0].name;
+      setSearchQuery(itemName);
+      
+      const results = SuggestionsService.searchProducts(
+        itemName,
+        selectedCategory || undefined,
+        maxPrice ? parseInt(maxPrice) : undefined
+      );
+      
+      if (results.length === 0) {
+        toast.info(`No items found for "${itemName}"`);
+        setSearchResults([]);
+      } else {
+        setSearchResults(results);
+        toast.success(`Found ${results.length} items for "${itemName}"!`);
+      }
+    } else {
+      // Fallback to text search if no items extracted
+      setSearchQuery(voiceQuery);
+      
+      const results = SuggestionsService.searchProducts(
+        voiceQuery,
+        selectedCategory || undefined,
+        maxPrice ? parseInt(maxPrice) : undefined
+      );
+      
+      if (results.length === 0) {
+        toast.info(`No items found for "${voiceQuery}"`);
+        setSearchResults([]);
+      } else {
+        setSearchResults(results);
+        toast.success(`Found ${results.length} items!`);
+      }
+    }
+    setShowResults(true);
+  };
+
+  const handleAddToList = (product) => {
+    addItem({
+      name: product.name,
+      quantity: 1,
+      unit: 'piece',
+      category: product.category,
+      price: product.price,
+      brand: product.brand,
+    });
+    toast.success(`Added ${product.name} to your list`);
+  };
+
+  const handleAddFromHistory = (item) => {
+    addItem({
+      name: item.name,
+      quantity: item.quantity || 1,
+      unit: item.unit || 'piece',
+      category: item.category,
+      price: item.price,
+      brand: item.brand,
+    });
+    toast.success(`Added ${item.name} from purchase history`);
+  };
+
+  return (
+    <div className="bg-white rounded-lg p-4 shadow card-shadow">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">🔍 Search Items</h3>
+      
+      {/* Search Input */}
+      <div className="mb-4">
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="Search by item name or brand..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            onClick={() => isListening ? stopListening() : startListening(handleVoiceSearch)}
+            className={`
+              px-4 py-2 rounded-lg font-semibold transition-all text-white
+              flex items-center gap-2
+              ${
+                isListening
+                  ? 'bg-red-500 hover:bg-red-600 animate-pulse'
+                  : 'bg-blue-500 hover:bg-blue-600'
+              }
+            `}
+          >
+            <span className="text-lg">{isListening ? '🎤' : '🎙️'}</span>
+          </button>
+        </div>
+        {isListening && transcript && (
+          <p className="text-xs text-gray-500 mt-2">Listening: {transcript}</p>
+        )}
+      </div>
+
+      {/* Category Filter */}
+      <div className="mb-4">
+        <label className="text-sm font-semibold text-gray-700 block mb-2">Category</label>
+        <select
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">All Categories</option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat.replace('-', ' ')}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Price Range Filter */}
+      <div className="mb-4">
+        <label className="text-sm font-semibold text-gray-700 block mb-2">
+          Max Price (₹)
+        </label>
+        <input
+          type="number"
+          placeholder="Enter maximum price"
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {/* Search Button */}
+      <button
+        onClick={handleSearch}
+        className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold transition-colors mb-4"
+      >
+        🔎 Search
+      </button>
+
+      {/* Previously Purchased */}
+      {previouslyPurchased.length > 0 && (
+        <div className="mb-4 border-t pt-4">
+          <button
+            onClick={() => setShowPrevious(!showPrevious)}
+            className="w-full text-left font-semibold text-gray-800 hover:text-blue-600 transition-colors text-sm mb-2"
+          >
+            {showPrevious ? '▼' : '▶'} 📋 Previously Purchased ({previouslyPurchased.length})
+          </button>
+          
+          {showPrevious && (
+            <div className="space-y-2 max-h-48 overflow-y-auto mb-4">
+              {previouslyPurchased.slice(0, 10).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 p-2 bg-purple-50 rounded-lg hover:bg-purple-100 transition"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-gray-900 truncate text-sm">
+                      {item.name}
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      {item.brand} • ₹{item.price}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleAddFromHistory(item)}
+                    className="text-xs bg-purple-500 hover:bg-purple-600 text-white px-2 py-1 rounded transition flex-shrink-0"
+                  >
+                    + Add
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Search Results */}
+      {showResults && (
+        <div className="mt-4 border-t pt-4">
+          <h4 className="font-semibold text-gray-800 mb-3">
+            Results ({searchResults.length})
+          </h4>
+          
+          {searchResults.length === 0 ? (
+            <p className="text-center text-gray-500 py-4">No items found</p>
+          ) : (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {searchResults.map((product) => (
+                <div
+                  key={product.id}
+                  className="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">{product.image}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-gray-900 truncate">
+                          {product.name}
+                        </p>
+                        <p className="text-xs text-gray-600">
+                          {product.brand}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-semibold text-green-600">₹{product.price}</p>
+                    <button
+                      onClick={() => handleAddToList(product)}
+                      className="text-xs bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded mt-1 transition"
+                    >
+                      + Add
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SearchPanel;
