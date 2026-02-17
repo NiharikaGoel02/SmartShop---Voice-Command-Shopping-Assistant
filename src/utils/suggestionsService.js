@@ -102,6 +102,28 @@ const winterItems = [
   'Hearty grains',
 ];
 
+// Complementary items mapping - items that go well together
+const complementaryItems = {
+  'Bread': ['Butter', 'Cheese', 'Jam', 'Eggs'],
+  'Butter': ['Bread', 'Cheese', 'Cookies'],
+  'Milk': ['Bread', 'Cookies', 'Cereal', 'Tea', 'Coffee'],
+  'Eggs': ['Bread', 'Butter', 'Cheese', 'Milk'],
+  'Cheese': ['Bread', 'Butter', 'Tomato', 'Lettuce'],
+  'Tea': ['Milk', 'Sugar', 'Cookies'],
+  'Coffee': ['Milk', 'Sugar', 'Cookies'],
+  'Chicken': ['Bread', 'Lettuce', 'Tomato'],
+  'Fish': ['Lettuce', 'Tomato', 'Lemon'],
+  'Apple': ['Banana', 'Orange', 'Carrot'],
+  'Banana': ['Apple', 'Orange', 'Yogurt'],
+  'Carrot': ['Tomato', 'Lettuce', 'Onion'],
+  'Tomato': ['Lettuce', 'Carrot', 'Cheese', 'Bread'],
+  'Lettuce': ['Tomato', 'Carrot', 'Cheese'],
+  'Yogurt': ['Honey', 'Granola', 'Banana'],
+  'Cookies': ['Tea', 'Coffee', 'Milk'],
+  'Chips': ['Salsa', 'Dip', 'Juice'],
+  'Nuts': ['Banana', 'Apple', 'Honey'],
+};
+
 export class SuggestionsService {
   /**
    * Get product recommendations based on purchase history
@@ -212,6 +234,39 @@ export class SuggestionsService {
   }
 
   /**
+   * Get complementary suggestions for a specific item
+   */
+  static getComplementarySuggestions(itemName, userItems = []) {
+    const complements = complementaryItems[itemName] || [];
+    const suggestions = [];
+
+    for (const compName of complements) {
+      // Skip if item already in list
+      if (userItems.some((item) => item.name === compName)) {
+        continue;
+      }
+
+      // Find product in mock database
+      const product = mockProducts.find(
+        (p) => p.name.toLowerCase() === compName.toLowerCase()
+      );
+
+      if (product) {
+        suggestions.push({
+          id: `complement-${itemName}-${compName}`,
+          name: product.name,
+          category: product.category,
+          reason: 'complement',
+          price: product.price,
+          image: product.image,
+        });
+      }
+    }
+
+    return suggestions;
+  }
+
+  /**
    * Get combined smart suggestions
    */
   static getSmartSuggestions(
@@ -220,21 +275,18 @@ export class SuggestionsService {
   ) {
     const suggestions = [];
 
+    // Add complementary items based on recently added items
+    if (items.length > 0) {
+      const lastItem = items[0]; // Most recently added item
+      const complimentary = this.getComplementarySuggestions(lastItem.name, items);
+      suggestions.push(...complimentary.slice(0, 2));
+    }
+
     // Add history-based suggestions
     suggestions.push(...this.getHistoryBasedSuggestions(items).slice(0, 2));
 
     // Add seasonal suggestions
-    suggestions.push(...this.getSeasonalSuggestions().slice(0, 2));
-
-    // Add popular items
-    suggestions.push({
-      id: 'popular-1',
-      name: 'Eggs',
-      category: 'dairy',
-      reason: 'history',
-      price: 60,
-      image: '🥚',
-    });
+    suggestions.push(...this.getSeasonalSuggestions().slice(0, 1));
 
     return suggestions.slice(0, limit);
   }
